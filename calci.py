@@ -1,87 +1,66 @@
 import tkinter as tk
 
-root = tk.Tk()
-root.title("Calculator")
-root.configure(bg="#1E1E2F")
-root.resizable(True, False)
-
-expression = ""
-
-entry = tk.Entry(root,
-                 font=("Times New Roman", 23),
-                 bg="#2C2C3E",
-                 fg="white",
-                 bd=0,
-                 justify="right")
-entry.grid(row=0, column=0, columnspan=4, pady=5)
-
-
-def press(val):
-    global expression
-    if val == "x":
-        val = "*"
-    expression += val
-    entry.delete(0, tk.END)
-    entry.insert(tk.END, expression)
-
-
-def calc():
-    global expression
-    try:
-        result = str(eval(expression))
-        entry.delete(0, tk.END)
-        entry.insert(tk.END, result)
-        expression = result
-    except:
-        entry.delete(0, tk.END)
-        entry.insert(tk.END, "Error")
-        expression = ""
-
+def click(x):
+    entry.insert(tk.END, x)
 
 def clear():
-    global expression
-    expression = ""
     entry.delete(0, tk.END)
 
+def backspace():
+    curr = entry.get()
+    entry.delete(len(curr)-1, tk.END)
+
+def calc():
+    try:
+        expression = entry.get()
+        result = str(eval(expression))
+        entry.delete(0, tk.END)
+        entry.insert(0, result)
+    except:
+        entry.delete(0, tk.END)
+        entry.insert(0, "Error")
+
+root = tk.Tk()
+root.title("Simple Calculator")
+root.resizable(False, False)
+root.configure(bg="blue")
+
+entry = tk.Entry(root, width=16, font=("Arial", 24),
+                 borderwidth=2, relief="ridge", justify="right")
+entry.grid(row=0, column=0, columnspan=4, padx=12, pady=12, ipady=10)
 
 buttons = [
     "7","8","9","/",
-    "4","5","6","x",
+    "4","5","6","*",
     "1","2","3","-",
     "0",".","=","+"
 ]
 
 r = 1
 c = 0
-
 for b in buttons:
-    cmd = calc if b == "=" else lambda x=b: press(x)
+    if b == "=":
+        cmd = calc
+    else:
+        cmd = lambda x=b: click(x)
 
-    btn_color = "#FF9500" if b in "+-x/=" else "#F5F5F5"
-    text_color = "white" if b in "+-x/=" else "black"
-
-    tk.Button(root,
-              text=b,
-              command=cmd,
-              font=("Times New Roman", 13),
-              width=5,
-              height=2,
-              bg=btn_color,
-              fg=text_color,
-              bd=0).grid(row=r, column=c, padx=3, pady=3)
+    tk.Button(root, text=b, command=cmd, font=("Arial", 14),
+              height=2, width=5,
+              bg="orange" if b in "+-/*=" else "gray",
+              fg="white", bd=0).grid(row=r, column=c, pady=6, padx=6)
 
     c += 1
     if c == 4:
         r += 1
         c = 0
 
-tk.Button(root,
-          text="C",
-          command=clear,
-          font=("Times New Roman", 13),
-          width=22,
-          height=2,
-          bg="#E63946",
-          fg="white").grid(row=r, column=0, columnspan=4, pady=5)
+tk.Button(root, text="Clear", font=("Arial", 14),
+          command=clear, bg="red", fg="white",
+          bd=0, width=12, height=2).grid(row=r, column=0, columnspan=2, pady=6)
+
+tk.Button(root, text="Backspace", font=("Arial", 14),
+          command=backspace, bg="gray", fg="white",
+          bd=0, width=12, height=2).grid(row=r, column=2, columnspan=2, pady=6, padx=6)
 
 root.mainloop()
+
